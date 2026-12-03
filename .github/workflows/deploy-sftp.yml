@@ -24,14 +24,13 @@ jobs:
       - name: Build TypeScript
         run: npm run build
 
-      - name: Deploy dist via SFTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+      - name: Deploy dist via SFTP/SCP
+        uses: appleboy/scp-action@v0.1.7
         with:
-          server: ${{ secrets.SFTP_HOST }}
+          host: ${{ secrets.SFTP_HOST }}
           port: ${{ secrets.SFTP_PORT }}
           username: ${{ secrets.SFTP_USERNAME }}
           password: ${{ secrets.SFTP_PASSWORD }}
-          protocol: sftp
-          dangerous-clean-slate: false
-          local-dir: ./dist/
-          server-dir: public_html/MuseeRuse/
+          source: "dist/*"
+          target: "public_html/MuseeRuse"
+          strip_components: 1
