@@ -25,6 +25,9 @@ jobs:
       - name: Build TypeScript
         run: npm run build
 
+      - name: Test connexion
+        run: nc -zv -w 10 162.38.222.93 6666
+
       - name: Deploy dist via SFTP/SCP
         uses: appleboy/scp-action@v0.1.7
         with:
