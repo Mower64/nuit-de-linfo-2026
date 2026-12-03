@@ -1,0 +1,52 @@
+.worker {
+    --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+    position: relative;
+    min-height: 100svh;
+}
+
+.layer {
+    position: fixed;
+    inset: 0;
+    overflow: auto;
+    background: var(--paper);
+    transition:
+            opacity var(--transition-ms) var(--ease),
+            transform var(--transition-ms) var(--ease),
+            filter var(--transition-ms) var(--ease),
+            visibility var(--transition-ms);
+}
+
+.layer--next {
+    z-index: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(28px) scale(1.02);
+}
+
+/* page affichée */
+.layer--active {
+    z-index: 2;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    filter: none;
+}
+
+.layer--leaving {
+    z-index: 1;
+    opacity: 1;
+    pointer-events: none;
+    transform: scale(0.96);
+    filter: blur(8px);
+}
+
+.layer__error {
+    padding: 2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .layer {
+        transition-duration: 0.01ms;
+    }
+}
