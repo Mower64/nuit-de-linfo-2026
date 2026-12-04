@@ -15,7 +15,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     francis_json(405, ['error' => 'Méthode non autorisée.']);
 }
 
+// Shared hosting rarely exposes environment variables: fall back to api/config.php,
+// generated at deploy time by the GitHub workflow (never committed).
 $apiKey = getenv('GEMINI_API_KEY');
+$config = is_file(__DIR__ . '/config.php') ? require __DIR__ . '/config.php' : [];
+if (!is_array($config)) {
+    $config = [];
+}
+if (!$apiKey) {
+    $apiKey = $config['GEMINI_API_KEY'] ?? '';
+}
 if (!$apiKey) {
     francis_json(503, ['error' => 'Francis est en maintenance : configurez GEMINI_API_KEY côté serveur.']);
 }
@@ -43,7 +52,7 @@ if (($messages[count($messages) - 1]['role'] ?? null) !== 'user') {
     francis_json(400, ['error' => 'Le dernier message doit être une question.']);
 }
 
-$model = getenv('GEMINI_MODEL') ?: 'gemini-3.5-flash-lite';
+$model = getenv('GEMINI_MODEL') ?: ($config['GEMINI_MODEL'] ?? 'gemini-3.5-flash-lite');
 $url = 'https://generativelanguage.googleapis.com/v1beta/models/'
     . rawurlencode($model) . ':generateContent?key=' . rawurlencode($apiKey);
 $body = [

@@ -25,6 +25,11 @@ jobs:
       - name: Build TypeScript
         run: npm run build
 
+      - name: Write Gemini key for the PHP endpoint
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/write-php-config.mjs
+
       - name: Test connexion
         run: nc -zv -w 10 162.38.222.93 6666
 

@@ -113,7 +113,7 @@ export function FrancisChat(): ReactElement {
 
         try {
             // BASE_URL keeps the API path under the deployed subdirectory (e.g. /~user/MuseeRuse/).
-            const apiUrl = new URL(`${import.meta.env.BASE_URL}api/francis`, window.location.href)
+            const apiUrl = new URL(`${import.meta.env.BASE_URL}api/francis.php`, window.location.href)
             const response = await fetch(apiUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
