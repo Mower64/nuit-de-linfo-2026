@@ -112,13 +112,19 @@ export function FrancisChat(): ReactElement {
         setError(null)
 
         try {
-            const response = await fetch('/api/francis', {
+            // BASE_URL keeps the API path under the deployed subdirectory (e.g. /~user/MuseeRuse/).
+            const apiUrl = new URL(`${import.meta.env.BASE_URL}api/francis`, window.location.href)
+            const response = await fetch(apiUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ messages: nextMessages.slice(-10).map(({ role, text: content }) => ({ role, text: content })) }),
             })
+            const contentType = response.headers.get('content-type') ?? ''
+            if (!contentType.includes('application/json')) {
+                throw new Error(`L'API Francis ne renvoie pas de JSON (HTTP ${response.status}). Elle n'est probablement pas déployée ou son URL est incorrecte.`)
+            }
             const payload = await response.json() as { reply?: string; error?: string }
-            if (!response.ok || !payload.reply) throw new Error(payload.error ?? 'Francis ne répond pas pour le moment.')
+            if (!response.ok || !payload.reply) throw new Error(payload.error ?? `Francis ne répond pas pour le moment (HTTP ${response.status}).`)
             setMessages((current) => [...current, { role: 'model', text: payload.reply! }])
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : 'Une erreur réseau a coupé la conversation.')
