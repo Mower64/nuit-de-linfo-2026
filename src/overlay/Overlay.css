@@ -38,7 +38,6 @@
 }
 
 .ov-assistant__btn:hover { transform: scale(1.07); }
-.ov-assistant__btn img { width: 82%; height: 82%; object-fit: contain; }
 .ov-assistant.is-hinting .ov-assistant__btn::after {
     content: '';
     position: absolute;
@@ -92,59 +91,195 @@
     line-height: 1.4;
 }
 .ov-chat {
+    --tint: transparent;
+    --ring: transparent;
     display: flex;
     flex-direction: column;
-    height: min(520px, calc(100dvh - 8rem));
+    height: min(560px, calc(100dvh - 8rem));
     min-height: 320px;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 18px;
     background: #f5f8fb;
     color: var(--ink);
-    box-shadow: 0 18px 50px rgba(13, 17, 23, 0.35);
+    box-shadow: 0 18px 50px rgba(13, 17, 23, 0.35), 0 0 0 2px var(--ring);
     font-family: var(--font);
+    transition: box-shadow 0.4s ease;
 }
+.ov-chat.mood-content { --tint: rgba(46, 204, 113, 0.32); --ring: rgba(46, 204, 113, 0.55); }
+.ov-chat.mood-venere { --tint: rgba(255, 59, 40, 0.5); --ring: rgba(255, 70, 50, 0.7); }
+.ov-chat.mood-perplexe { --tint: rgba(255, 184, 0, 0.3); --ring: rgba(255, 184, 0, 0.5); }
+.ov-chat.mood-thinking { --tint: rgba(45, 108, 255, 0.35); --ring: rgba(45, 108, 255, 0.45); }
+.ov-chat.mood-venere { animation: ov-shake 0.5s ease-in-out 1; }
+
 .ov-chat__header {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.8rem 1rem;
+    padding: 0.7rem 1rem;
     background: var(--ink);
     color: #fff;
 }
-.ov-chat__header img {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: #fff;
-    object-fit: contain;
+.ov-chat__header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--tint), transparent 85%);
+    opacity: 1;
+    transition: background 0.4s ease;
+    pointer-events: none;
 }
-.ov-chat__header div { display: grid; gap: 0.15rem; }
-.ov-chat__header strong { font-size: 0.9rem; }
-.ov-chat__header span { color: rgba(255,255,255,.68); font-size: 0.68rem; }
+.ov-chat__header > * { position: relative; }
+.ov-chat__header .ov-chat__avatar { width: 46px; height: 46px; flex: none; border-radius: 50%; background: #fff; }
+.ov-chat__who { display: grid; flex: 1; min-width: 0; gap: 0.15rem; }
+.ov-chat__who strong { font-size: 0.9rem; }
+.ov-chat__who span { color: rgba(255, 255, 255, 0.75); font-size: 0.68rem; line-height: 1.3; }
+.ov-chat__reset {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.3s;
+}
+.ov-chat__reset:hover { background: rgba(255, 255, 255, 0.18); transform: rotate(-180deg); }
+
+/* --- Tête de Francis (bouton flottant + en-tête) --- */
+.ff { position: relative; display: block; width: 100%; height: 100%; }
+.ff__body { position: absolute; inset: 0; display: block; transform-origin: 50% 80%; }
+.ff__body img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    user-select: none;
+}
+.ff__body img.is-on { opacity: 1; }
+.ov-chat__avatar .ff__body img { inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
+.ov-assistant__btn .ff { width: 82%; height: 82%; }
+.ff.is-thinking .ff__body { animation: ff-think 1.3s ease-in-out infinite; }
+.ff--perplexe .ff__body { transform: rotate(-6deg); transition: transform 0.3s; }
+.ff__mark {
+    position: absolute;
+    top: -8%;
+    right: -6%;
+    display: grid;
+    place-items: center;
+    width: 1.35em;
+    height: 1.35em;
+    border-radius: 50%;
+    background: #ffb800;
+    color: #3b2a00;
+    font-size: 0.75rem;
+    font-weight: 700;
+    animation: ov-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.ff__burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 5; }
+.ff__burst i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 1.05rem;
+    font-style: normal;
+    line-height: 1;
+    opacity: 0;
+    animation: ff-fly 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay) forwards;
+}
+
+.ov-assistant__btn { transition: transform 0.25s var(--ov-ease), box-shadow 0.35s ease, border-color 0.35s ease; }
+.ov-assistant__btn.mood-content { border-color: #2ecc71; box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.35), 0 10px 28px rgba(13, 17, 23, 0.28); }
+.ov-assistant__btn.mood-venere { border-color: #ff4a3a; box-shadow: 0 0 0 4px rgba(255, 74, 58, 0.45), 0 10px 28px rgba(13, 17, 23, 0.28); }
+.ov-assistant__btn.mood-perplexe { border-color: #ffb800; box-shadow: 0 0 0 4px rgba(255, 184, 0, 0.35), 0 10px 28px rgba(13, 17, 23, 0.28); }
+.ov-assistant__btn.mood-thinking { animation: ff-glow 1.3s ease-in-out infinite; }
+
+/* --- Messages --- */
 .ov-chat__messages {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.7rem;
     overflow-y: auto;
-    padding: 1rem;
+    padding: 1rem 0.85rem;
     overscroll-behavior: contain;
+    scroll-behavior: smooth;
+}
+.ov-chat__row { display: flex; align-items: flex-end; gap: 0.45rem; min-width: 0; }
+.ov-chat__row--user { justify-content: flex-end; }
+.ov-chat__row.is-fresh, .ov-chat__row--user { animation: ov-pop 0.32s var(--ov-ease) both; }
+.ov-chat__mini {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    object-fit: contain;
 }
 .ov-chat__message {
-    max-width: 88%;
+    min-width: 0;
+    max-width: 100%;
     margin: 0;
-    padding: 0.65rem 0.8rem;
+    padding: 0.6rem 0.8rem;
     border-radius: 14px;
-    font-size: 0.8rem;
-    line-height: 1.5;
+    font-size: 0.86rem;
+    line-height: 1.55;
     overflow-wrap: anywhere;
-    white-space: pre-wrap;
 }
-.ov-chat__message--model { align-self: flex-start; background: #fff; border: 1px solid var(--line); }
-.ov-chat__message--user { align-self: flex-end; background: var(--blue); color: #fff; }
-.ov-chat__typing { margin: 0; color: var(--ink-soft); font-size: 0.75rem; }
-.ov-chat__error { margin: 0; padding: 0.4rem 1rem; color: #a32121; font-size: 0.75rem; }
+.ov-chat__message--model { flex: 0 1 auto; max-width: calc(100% - 38px); border: 1px solid var(--line); border-bottom-left-radius: 4px; background: #fff; }
+.ov-chat__message--model.is-content { border-left: 3px solid #2ecc71; }
+.ov-chat__message--model.is-venere { border-left: 3px solid #ff4a3a; }
+.ov-chat__message--model.is-perplexe { border-left: 3px solid #ffb800; }
+.ov-chat__message--model.is-blocked { background: #fff4f2; border-color: #f3b4ab; border-left-color: #ff4a3a; }
+.ov-chat__message--user { max-width: 85%; border-bottom-right-radius: 4px; background: var(--blue); color: #fff; white-space: pre-wrap; }
+.ov-chat__shield { display: block; margin-bottom: 0.35rem; color: #a32121; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.01em; }
+.is-typing { cursor: pointer; }
+.is-typing .md > :last-child::after { content: '▍'; margin-left: 1px; color: var(--blue); animation: ff-blink 0.8s steps(1) infinite; }
+
+.ov-chat__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; padding-left: calc(30px + 0.45rem); animation: ov-pop 0.4s var(--ov-ease) 0.2s both; }
+.ov-chat__chips button {
+    padding: 0.4rem 0.7rem;
+    border: 1px solid rgba(45, 108, 255, 0.45);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--blue);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.ov-chat__chips button:hover { background: var(--blue); color: #fff; transform: translateY(-1px); }
+
+.ov-chat__typing { display: flex; align-items: center; gap: 0.5rem; padding-left: calc(30px + 0.45rem); color: var(--ink-soft); font-size: 0.75rem; }
+.ov-chat__dots { display: inline-flex; gap: 3px; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.ov-chat__dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); animation: ff-dot 1s ease-in-out infinite; }
+.ov-chat__dots i:nth-child(2) { animation-delay: 0.15s; }
+.ov-chat__dots i:nth-child(3) { animation-delay: 0.3s; }
+
+.ov-chat__error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    background: #fff1f0;
+    color: #a32121;
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+.ov-chat__error button { flex: none; padding: 0.3rem 0.6rem; border: 1px solid currentColor; border-radius: 8px; background: #fff; color: inherit; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
+.ov-chat__error button:disabled { opacity: 0.5; cursor: not-allowed; }
 .ov-chat__form { display: flex; gap: 0.5rem; padding: 0.75rem; border-top: 1px solid var(--line); background: #fff; }
 .ov-chat__form input {
     min-width: 0;
@@ -153,22 +288,72 @@
     border: 1px solid var(--line);
     border-radius: 10px;
     font: inherit;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 }
 .ov-chat__form input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .ov-chat__form button {
-    padding: 0.6rem 0.75rem;
+    padding: 0.6rem 0.85rem;
     border: 0;
     border-radius: 10px;
     background: var(--blue);
     color: #fff;
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
+    transition: filter 0.2s;
 }
+.ov-chat__form button:hover:not(:disabled) { filter: brightness(1.12); }
 .ov-chat__form button:disabled { opacity: 0.5; cursor: not-allowed; }
-.ov-chat__disclaimer { margin: 0; padding: 0 0.8rem 0.6rem; color: var(--ink-soft); font-size: 0.62rem; }
+.ov-chat__disclaimer { margin: 0; padding: 0 0.8rem 0.6rem; background: #fff; color: var(--ink-soft); font-size: 0.62rem; }
 .ov-chat__sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* --- Markdown dans les bulles --- */
+.md { min-width: 0; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p { margin: 0 0 0.6em; }
+.md strong { font-weight: 600; }
+.md ul, .md ol { margin: 0.2em 0 0.65em; padding-left: 1.3rem; }
+.md li { margin: 0.2em 0; padding-left: 0.1rem; }
+.md li::marker { color: var(--blue); font-weight: 600; }
+.md li > ul, .md li > ol { margin: 0.2em 0 0.1em; }
+.md .md-task { list-style: none; margin-left: -1.2rem; }
+.md .md-task__box { margin-right: 0.4rem; color: var(--blue); }
+.md .md-h { margin: 0.8em 0 0.35em; font-weight: 600; line-height: 1.25; }
+.md h3.md-h { font-size: 1.02rem; }
+.md h4.md-h { font-size: 0.95rem; }
+.md h5.md-h { font-size: 0.88rem; color: var(--ink-soft); }
+.md a { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.md a:hover { text-decoration-thickness: 2px; }
+.md hr { height: 1px; margin: 0.8em 0; border: 0; background: var(--line); }
+.md del { opacity: 0.65; }
+.md blockquote {
+    margin: 0.5em 0 0.7em;
+    padding: 0.4em 0.75em;
+    border-left: 3px solid var(--blue);
+    border-radius: 0 8px 8px 0;
+    background: rgba(45, 108, 255, 0.07);
+}
+.md code {
+    padding: 0.08em 0.35em;
+    border-radius: 5px;
+    background: rgba(45, 108, 255, 0.1);
+    color: #1b4fd1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+}
+.md-code { margin: 0.5em 0 0.8em; overflow: hidden; border-radius: 10px; background: #0d1117; }
+.md-code__bar { display: flex; align-items: center; justify-content: space-between; padding: 0.3rem 0.4rem 0.3rem 0.75rem; background: #1b222c; color: rgba(255, 255, 255, 0.65); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.68rem; }
+.md-code__bar button { padding: 0.15rem 0.5rem; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+.md-code__bar button:hover { background: rgba(255, 255, 255, 0.14); }
+.md-code pre { margin: 0; padding: 0.7rem 0.85rem; overflow-x: auto; }
+.md-code pre code { padding: 0; background: none; color: #e6edf3; font-size: 0.78rem; line-height: 1.5; overflow-wrap: normal; white-space: pre; }
+.md-table { max-width: 100%; margin: 0.5em 0 0.8em; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.md-table table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.md-table th, .md-table td { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.md-table th { background: rgba(45, 108, 255, 0.08); font-weight: 600; white-space: nowrap; }
+.md-table tr:last-child td { border-bottom: 0; }
 
 .ov-continue {
     position: absolute;
@@ -212,14 +397,31 @@
 }
 @keyframes ov-hint-in { from { opacity: 0; transform: translate(12px,-50%); } }
 @keyframes ov-note-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ov-pop { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+@keyframes ov-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+@keyframes ff-think { 0%, 100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-4%); } }
+@keyframes ff-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(45,108,255,.55), 0 10px 28px rgba(13,17,23,.28); } 50% { box-shadow: 0 0 0 10px rgba(45,108,255,0), 0 10px 28px rgba(13,17,23,.28); } }
+@keyframes ff-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
+@keyframes ff-blink { 50% { opacity: 0; } }
+@keyframes ff-fly {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--angle)) translateY(0) rotate(calc(var(--angle) * -1)) scale(0.4); }
+    20% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--angle)) translateY(calc(var(--dist) * -1)) rotate(calc(var(--angle) * -1)) scale(1.15); }
+}
 
 @media (max-width: 720px) {
     .ov { --ov-avatar: 60px; }
     .ov-hint { right: calc(100% + 14px); max-width: min(220px, calc(100vw - 7rem)); font-size: 0.8rem; }
-    .ov-chat-anchor { position: fixed; right: 0.5rem; bottom: calc(var(--ov-margin) + var(--ov-avatar) + 0.6rem); width: calc(100vw - 1rem); }
-    .ov-chat { height: min(520px, calc(100dvh - 7rem)); }
+    /* Absolu (et non fixed) : l'animation transform de .ov-assistant crée un bloc conteneur qui décalait le chat. */
+    .ov-chat-anchor { right: calc(0.5rem - var(--ov-margin)); bottom: calc(100% + 0.6rem); width: calc(100vw - 1rem); }
+    .ov-chat { height: min(560px, calc(100dvh - 7rem)); }
+    .ov-chat__message { font-size: 0.88rem; }
 }
 @media (prefers-reduced-motion: reduce) {
     .ov-assistant, .ov-hint, .ov-chat-anchor, .ov-continue, .ov-continue.is-ready,
     .ov-assistant.is-hinting .ov-assistant__btn::after { animation: none; }
+    .ov-chat, .ov-chat__row, .ov-chat__row--user, .ov-chat__chips, .ov-assistant__btn.mood-thinking,
+    .ff.is-thinking .ff__body, .ff__mark, .ov-chat__dots i, .is-typing .md > :last-child::after { animation: none; }
+    .ff__burst { display: none; }
+    .ov-chat__messages { scroll-behavior: auto; }
 }

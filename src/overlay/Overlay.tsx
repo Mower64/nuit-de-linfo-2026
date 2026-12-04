@@ -3,8 +3,7 @@ import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { useOverlay } from './OverlayContext.tsx'
 import { FrancisChat } from './FrancisChat.tsx'
-
-const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
+import { FrancisFace } from './FrancisFace.tsx'
 
 const DEFAULT_NOTE =
     'Je suis Francis GarcIA, votre assistant IA. Posez-moi vos questions sur le musée !'
@@ -15,7 +14,7 @@ type Props = {
 }
 
 export function Overlay({ onContinue, hasNext }: Props): ReactElement {
-    const { assistantVisible, hint, note, gate, dismissHint } = useOverlay()
+    const { assistantVisible, hint, note, gate, mood, dismissHint } = useOverlay()
     const [chatOpen, setChatOpen] = useState(false)
     const [readyFor, setReadyFor] = useState<number | null>(null)
 
@@ -37,7 +36,7 @@ export function Overlay({ onContinue, hasNext }: Props): ReactElement {
             {assistantVisible && (
                 <div className={`ov-assistant${hint ? ' is-hinting' : ''}`}>
                     <div className="ov-chat-anchor" hidden={!chatOpen}>
-                        <FrancisChat />
+                        <FrancisChat open={chatOpen} onClose={() => setChatOpen(false)} />
                         {!hint && <span className="ov-chat-anchor__note">{note ?? DEFAULT_NOTE}</span>}
                     </div>
                     {hint && !chatOpen && (
@@ -45,12 +44,12 @@ export function Overlay({ onContinue, hasNext }: Props): ReactElement {
                     )}
                     <button
                         type="button"
-                        className="ov-assistant__btn"
+                        className={`ov-assistant__btn mood-${mood.thinking ? 'thinking' : mood.emotion}`}
                         onClick={toggleChat}
                         aria-expanded={chatOpen}
                         aria-label={chatOpen ? 'Fermer la discussion avec Francis' : 'Discuter avec Francis GarcIA'}
                     >
-                        <img src={asset('img/francis.png')} alt="" />
+                        <FrancisFace emotion={mood.emotion} thinking={mood.thinking} burst={mood.burst} />
                     </button>
                 </div>
             )}

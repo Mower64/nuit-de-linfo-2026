@@ -1,19 +1,25 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import type { Emotion } from './emotion.ts'
 
 export type Gate = { id: number; delayMs: number }
+
+/** Humeur de Francis, partagée entre le bouton flottant et la fenêtre de chat. `burst` change à chaque réaction. */
+export type Mood = { emotion: Emotion; thinking: boolean; burst: number }
 
 type OverlayState = {
     assistantVisible: boolean
     hint: string | null
     note: string | null
     gate: Gate | null
+    mood: Mood
 }
 
 type OverlayApi = OverlayState & {
     showAssistant: (hint?: string) => void
     dismissHint: () => void
     setNote: (note: string | null) => void
+    setMood: (change: { emotion?: Emotion; thinking?: boolean; react?: boolean }) => void
     armContinue: (delayMs: number) => void
     disarmContinue: () => void
 }
@@ -26,6 +32,7 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
         hint: null,
         note: null,
         gate: null,
+        mood: { emotion: 'neutre', thinking: false, burst: 0 },
     })
     const nextId = useRef(0)
 
@@ -41,6 +48,17 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
         setState((s) => ({ ...s, note }))
     }, [])
 
+    const setMood = useCallback((change: { emotion?: Emotion; thinking?: boolean; react?: boolean }) => {
+        setState((s) => ({
+            ...s,
+            mood: {
+                emotion: change.emotion ?? s.mood.emotion,
+                thinking: change.thinking ?? s.mood.thinking,
+                burst: change.react ? s.mood.burst + 1 : s.mood.burst,
+            },
+        }))
+    }, [])
+
     const armContinue = useCallback((delayMs: number) => {
         const id = ++nextId.current
         setState((s) => ({ ...s, hint: null, gate: { id, delayMs } }))
@@ -51,8 +69,8 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
     }, [])
 
     const value = useMemo<OverlayApi>(
-        () => ({ ...state, showAssistant, dismissHint, setNote, armContinue, disarmContinue }),
-        [state, showAssistant, dismissHint, setNote, armContinue, disarmContinue],
+        () => ({ ...state, showAssistant, dismissHint, setNote, setMood, armContinue, disarmContinue }),
+        [state, showAssistant, dismissHint, setNote, setMood, armContinue, disarmContinue],
     )
 
     return <OverlayContext.Provider value={value}>{children}</OverlayContext.Provider>
