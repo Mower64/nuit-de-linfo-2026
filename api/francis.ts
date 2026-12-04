@@ -15,8 +15,8 @@ interface ChatRequest extends IncomingMessage {
 }
 
 type ChatResponse = ServerResponse & {
-    status: (code: number) => ChatResponse
-    json: (body: unknown) => void
+    status?: (code: number) => ChatResponse
+    json?: (body: unknown) => void
 }
 
 type Message = { role: 'user' | 'model'; text: string }
@@ -26,12 +26,12 @@ type GeminiResult = {
 }
 
 function sendJson(res: ChatResponse, status: number, body: unknown) {
-    if (res.status) {
-        if (res.json) {
-            res.status(status).json(body)
-            return
-        }
+    if (typeof res.status === 'function' && typeof res.json === 'function') {
+        res.status(status)
+        res.json(body)
+        return
     }
+
     res.statusCode = status
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.end(JSON.stringify(body))
