@@ -85,7 +85,7 @@ function parseOutput(raw: string) {
 export default async function detective(req: Req, res: ServerResponse): Promise<void> {
     if (req.method !== 'POST') return send(res, 405, { error: 'Méthode non autorisée.' })
     const apiKey = process.env.GEMINI_API_KEY
-    if (!apiKey) return send(res, 503, { error: 'Le détective est en congé : GEMINI_API_KEY manquante.' })
+    if (!apiKey) return send(res, 503, { error: 'Francis est en congé : GEMINI_API_KEY manquante.' })
 
     let config: Rules
     let body: unknown
@@ -155,11 +155,11 @@ export default async function detective(req: Req, res: ServerResponse): Promise<
             signal: AbortSignal.timeout(25_000),
         })
         const result = (await gemini.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
-        if (!gemini.ok) return send(res, 502, { error: 'Le détective a perdu sa ligne. Réessayez.' })
+        if (!gemini.ok) return send(res, 502, { error: 'Francis a perdu sa ligne. Réessayez.' })
 
         const out = parseOutput(result.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '')
         let reply = typeof out.reply === 'string' ? out.reply.trim() : ''
-        if (!reply) return send(res, 502, { error: 'Le détective est resté muet. Réessayez.' })
+        if (!reply) return send(res, 502, { error: 'Francis est resté muet. Réessayez.' })
         const nreply = normalize(reply)
         const leaked = config.leak.some((needle) => nreply.includes(normalize(needle)))
         if (leaked) reply = config.blocked[Math.floor(Math.random() * config.blocked.length)]

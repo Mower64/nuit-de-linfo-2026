@@ -2,6 +2,10 @@ import './Overlay.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ClipboardEvent, FormEvent, KeyboardEvent, ReactElement } from 'react'
 import { Markdown } from './Markdown.tsx'
+import { FrancisFace } from './FrancisFace.tsx'
+import { EMOTION_IMAGE, IMAGE_FILE } from './emotion.ts'
+import type { Emotion } from './emotion.ts'
+import { useOverlay } from './OverlayContext.tsx'
 
 type Verdict = 'humain' | 'ia' | 'incertain'
 type Meta = { thinkMs: number; pasted: boolean; keys: number }
@@ -14,7 +18,7 @@ const MAX_ANSWERS = 8
 const MAX_LENGTH = 1200
 
 const INTRO =
-    "🕵️ **Commissaire Turing, brigade des imposteurs numériques.**\n\nJe vais te poser quelques questions. Tu réponds **5 à 8 fois**, puis je rends mon verdict : humain ou IA ? Tu peux répondre toi-même ou envoyer une IA à ta place. Je prends les paris. Tu peux quitter l'interrogatoire à tout moment."
+    "🕵️ **Francis GarcIA, mode détective activé.**\n\nJe vais te poser quelques questions. Tu réponds **5 à 8 fois**, puis je rends mon verdict : humain ou IA ? Tu peux répondre toi-même ou envoyer une IA à ta place. Je prends les paris. Tu peux quitter l'interrogatoire à tout moment."
 
 const OPENERS = [
     "Première question, et elle est simple : qu'est-ce que tu as mangé la dernière fois que tu as vraiment eu faim ? Détails exigés.",
@@ -28,11 +32,16 @@ const VERDICT_UI: Record<Verdict, { icon: string; title: string }> = {
     incertain: { icon: '🤷', title: 'Verdict : JE NE SAIS PAS' },
 }
 
-const THINKING = ['Le commissaire relit ta déposition…', 'Le commissaire sirote un café froid…', 'Le commissaire cherche une incohérence…', 'Le commissaire fronce les sourcils…']
+const THINKING = ['Francis relit ta déposition…', 'Francis lance son anti-cheat…', 'Francis cherche une incohérence…', 'Francis fronce les sourcils…']
+
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
+
+const moodOf = (suspicion: number): Emotion => (suspicion >= 66 ? 'venere' : suspicion >= 36 ? 'perplexe' : 'content')
 
 const pickOpener = () => OPENERS[Math.floor(Math.random() * OPENERS.length)]
 
 export function DetectiveChat({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement {
+    const { mood: faceMood, setMood } = useOverlay()
     const [messages, setMessages] = useState<Msg[]>(() => [{ role: 'model', text: pickOpener() }])
     const [draft, setDraft] = useState('')
     const [busy, setBusy] = useState(false)
@@ -68,6 +77,7 @@ export function DetectiveChat({ open, onClose }: { open: boolean; onClose: () =>
         const id = ++requestId.current
         setBusy(true)
         setError(null)
+        setMood({ thinking: true })
         try {
             const apiUrl = new URL(`${import.meta.env.BASE_URL}api/detective.php`, window.location.href)
             const response = await fetch(apiUrl, {
@@ -82,7 +92,9 @@ export function DetectiveChat({ open, onClose }: { open: boolean; onClose: () =>
             if (!response.ok || !data.reply) throw new Error(data.error ?? `Le détective ne répond pas (HTTP ${response.status}).`)
             if (id !== requestId.current) return
             setMessages([...history, { role: 'model', text: data.reply }])
-            setSuspicion(typeof data.suspicion === 'number' ? data.suspicion : 50)
+            const level = typeof data.suspicion === 'number' ? data.suspicion : 50
+            setSuspicion(level)
+            setMood({ emotion: moodOf(level), thinking: false, react: true })
             shownAt.current = Date.now()
             if (data.done) {
                 const verdict: Verdict = data.verdict === 'humain' || data.verdict === 'ia' ? data.verdict : 'incertain'
@@ -91,9 +103,12 @@ export function DetectiveChat({ open, onClose }: { open: boolean; onClose: () =>
         } catch (cause) {
             if (id === requestId.current) setError(cause instanceof Error ? cause.message : 'Erreur réseau.')
         } finally {
-            if (id === requestId.current) setBusy(false)
+            if (id === requestId.current) {
+                setBusy(false)
+                setMood({ thinking: false })
+            }
         }
-    }, [])
+    }, [setMood])
 
     const submit = useCallback(() => {
         const text = draft.trim()
@@ -115,6 +130,7 @@ export function DetectiveChat({ open, onClose }: { open: boolean; onClose: () =>
         setResult(null)
         setSuspicion(50)
         setBusy(false)
+        setMood({ emotion: 'neutre', thinking: false })
         keys.current = 0
         pasted.current = false
         shownAt.current = Date.now()
@@ -149,14 +165,14 @@ export function DetectiveChat({ open, onClose }: { open: boolean; onClose: () =>
     const ui = result ? VERDICT_UI[result.verdict] : null
 
     return (
-        <section className={`ov-chat det mood-${mood}`} role="dialog" aria-label="Interrogatoire du Commissaire Turing" aria-modal="false" onKeyDown={onKeyDown}>
+        <section className={`ov-chat det mood-${mood}`} role="dialog" aria-label="Interrogatoire de Francis" aria-modal="false" onKeyDown={onKeyDown}>
             <header className="ov-chat__header">
-                <span className="det__avatar" aria-hidden="true">🕵️</span>
+                <FrancisFace emotion={faceMood.emotion} thinking={faceMood.thinking} burst={faceMood.burst} className="ov-chat__avatar" />
                 <div className="ov-chat__who">
-                    <strong>Commissaire Turing</strong>
+                    <strong>Francis GarcIA · mode détective</strong>
                     <span>{result ? 'Affaire classée' : `Interrogatoire · réponse ${Math.min(answers + (busy ? 0 : 1), MAX_ANSWERS)}/${MAX_ANSWERS}`}</span>
                 </div>
-                <button type="button" className="det__quit" onClick={() => { restart(); onClose() }} aria-label="Quitter l'interrogatoire">Quitter</button>
+                <button type="button" className="det__quit" onClick={() => { restart(); onClose() }} aria-label="Quitter l'interrogatoire">← Retour</button>
             </header>
 
             <div className="det__gauge" aria-label={`Suspicion : ${suspicion} sur 100`}>
@@ -167,7 +183,7 @@ export function DetectiveChat({ open, onClose }: { open: boolean; onClose: () =>
 
             <div className="ov-chat__messages" ref={boxRef}>
                 <div className="ov-chat__row ov-chat__row--model">
-                    <span className="det__mini" aria-hidden="true">🕵️</span>
+                    <img className="ov-chat__mini" src={asset(IMAGE_FILE[EMOTION_IMAGE[moodOf(suspicion)]])} alt="" draggable={false} />
                     <div className="ov-chat__message ov-chat__message--model"><Markdown text={INTRO} /></div>
                 </div>
                 {messages.map((message, index) =>
@@ -175,7 +191,7 @@ export function DetectiveChat({ open, onClose }: { open: boolean; onClose: () =>
                         <div className="ov-chat__row ov-chat__row--user" key={index}><p className="ov-chat__message ov-chat__message--user">{message.text}</p></div>
                     ) : (
                         <div className="ov-chat__row ov-chat__row--model" key={index}>
-                            <span className="det__mini" aria-hidden="true">🕵️</span>
+                            <img className="ov-chat__mini" src={asset(IMAGE_FILE[EMOTION_IMAGE[moodOf(suspicion)]])} alt="" draggable={false} />
                             <div className="ov-chat__message ov-chat__message--model"><Markdown text={message.text} /></div>
                         </div>
                     ),
@@ -204,7 +220,7 @@ export function DetectiveChat({ open, onClose }: { open: boolean; onClose: () =>
             )}
 
             <form className="ov-chat__form" onSubmit={onSubmit}>
-                <label className="ov-chat__sr-only" htmlFor="detective-message">Votre réponse au commissaire</label>
+                <label className="ov-chat__sr-only" htmlFor="detective-message">Votre réponse à Francis</label>
                 <textarea
                     id="detective-message"
                     ref={inputRef}
@@ -218,7 +234,7 @@ export function DetectiveChat({ open, onClose }: { open: boolean; onClose: () =>
                 />
                 <button type="submit" disabled={busy || result !== null || !draft.trim()}>Répondre</button>
             </form>
-            <p className="ov-chat__disclaimer">Le commissaire se trompe parfois. Verdict à titre de jeu uniquement. (min. {MIN_ANSWERS} réponses)</p>
+            <p className="ov-chat__disclaimer">Francis se trompe parfois. Verdict à titre de jeu uniquement. (min. {MIN_ANSWERS} réponses)</p>
         </section>
     )
 }

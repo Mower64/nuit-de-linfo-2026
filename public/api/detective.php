@@ -64,12 +64,12 @@ if (!$apiKey) {
     $apiKey = $config['GEMINI_API_KEY'] ?? '';
 }
 if (!$apiKey) {
-    det_json(503, ['error' => 'Le détective est en congé : GEMINI_API_KEY manquante.']);
+    det_json(503, ['error' => 'Francis est en congé : GEMINI_API_KEY manquante.']);
 }
 
 $cfg = is_file(__DIR__ . '/detective-prompt.php') ? require __DIR__ . '/detective-prompt.php' : [];
 if (!is_array($cfg) || empty($cfg['prompt'])) {
-    det_json(500, ['error' => 'Le détective est mal configuré.']);
+    det_json(500, ['error' => 'Francis est mal configuré.']);
 }
 
 $rawBody = file_get_contents('php://input');
@@ -164,7 +164,7 @@ curl_close($curl);
 $result = is_string($responseText) ? json_decode($responseText, true) : null;
 if (!is_array($result) || $status < 200 || $status >= 300) {
     error_log('Detective Gemini error, HTTP ' . $status);
-    det_json(502, ['error' => 'Le détective a perdu sa ligne. Réessayez.']);
+    det_json(502, ['error' => 'Francis a perdu sa ligne. Réessayez.']);
 }
 
 $raw = '';
@@ -180,7 +180,7 @@ if (!is_array($out)) {
 }
 $reply = isset($out['reply']) && is_string($out['reply']) ? trim($out['reply']) : '';
 if ($reply === '') {
-    det_json(502, ['error' => 'Le détective est resté muet. Réessayez.']);
+    det_json(502, ['error' => 'Francis est resté muet. Réessayez.']);
 }
 
 $leaked = false;

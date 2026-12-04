@@ -99,7 +99,7 @@ function Typing(): ReactElement {
     )
 }
 
-export function FrancisChat({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement {
+export function FrancisChat({ open, onClose, onInterrogate }: { open: boolean; onClose: () => void; onInterrogate?: () => void }): ReactElement {
     const { mood, setMood } = useOverlay()
     const [messages, setMessages] = useState<ChatMessage[]>([GREETING])
     const [draft, setDraft] = useState('')
@@ -223,6 +223,9 @@ export function FrancisChat({ open, onClose }: { open: boolean; onClose: () => v
                     <strong>Francis GarcIA</strong>
                     <span aria-live="polite">{status}</span>
                 </div>
+                {onInterrogate && (
+                    <button type="button" className="ov-chat__reset det__enter" onClick={onInterrogate} aria-label="Jouer à démasquer l'IA" title="Mode détective : démasquer l'IA">🕵️</button>
+                )}
                 {!onlyGreeting && (
                     <button type="button" className="ov-chat__reset" onClick={reset} aria-label="Nouvelle conversation" title="Nouvelle conversation">↺</button>
                 )}

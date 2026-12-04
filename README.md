@@ -25,16 +25,16 @@ filtre de sortie anti-fuite du prompt, limite de débit par IP, clé Gemini envo
 Images d'humeur : `public/img/francis.png`, `francis-happy.png`, `francis-venere.png`.
 
 
-## Commissaire Turing (chatbot détective, sujet « Démasquer l'IA »)
+## Francis en mode détective (sujet « Démasquer l'IA »)
 
-**Où le trouver :** lancer la visite, avancer jusqu'à l'apparition de Francis (bas droite) : le bouton 🕵️ « Interrogatoire » est juste à sa gauche.
+**Où le trouver :** lancer la visite, avancer jusqu'à l'apparition de Francis (bas droite), ouvrir son chat puis cliquer sur 🕵️ dans l'en-tête (« ← Retour » revient au chat normal).
 
 | Fichier | Rôle |
 |:--|:--|
 | `public/api/detective-prompt.php` | Prompt du détective + règles de sortie (source unique Node/PHP). |
 | `public/api/detective.php` | API de production. |
 | `api/detective.ts` | Même API pour `npm run dev` (branchée dans `vite.config.ts`). **À garder équivalente.** |
-| `src/overlay/DetectiveChat.tsx` | Fenêtre d'interrogatoire : compteur, jauge de suspicion, bouton Quitter, carte de verdict. |
+| `src/overlay/DetectiveChat.tsx` | Fenêtre d'interrogatoire (visage de Francis animé selon la suspicion) : compteur, jauge de suspicion, bouton Quitter, carte de verdict. |
 
 **Stratégie de détection :** le modèle (Gemini, `gemini-3.5-flash-lite`) mène l'enquête en rebondissant sur un détail de chaque réponse (questions pièges : souvenir sensoriel, contrainte absurde, erreur factuelle glissée, cohérence entre réponses, défi « prouve-moi que tu n'es pas un robot »). Il combine :
 1. des indices stylistiques (structure trop propre, ton neutre, généralités, absence de détail vécu vs fautes, digressions, opinions, familiarité) ;

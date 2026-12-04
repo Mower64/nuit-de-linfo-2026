@@ -30,39 +30,23 @@ export function Overlay({ onContinue, hasNext }: Props): ReactElement {
 
     const toggleChat = () => {
         dismissHint()
-        setDetectiveOpen(false)
         setChatOpen((open) => !open)
-    }
-
-    const toggleDetective = () => {
-        dismissHint()
-        setChatOpen(false)
-        setDetectiveOpen((open) => !open)
     }
 
     return (
         <div className="ov" data-no-advance>
             {assistantVisible && (
                 <div className={`ov-assistant${hint ? ' is-hinting' : ''}`}>
-                    <div className="ov-chat-anchor" hidden={!chatOpen}>
-                        <FrancisChat open={chatOpen} onClose={() => setChatOpen(false)} />
+                    <div className="ov-chat-anchor" hidden={!chatOpen || detectiveOpen}>
+                        <FrancisChat open={chatOpen && !detectiveOpen} onClose={() => setChatOpen(false)} onInterrogate={() => setDetectiveOpen(true)} />
                         {!hint && <span className="ov-chat-anchor__note">{note ?? DEFAULT_NOTE}</span>}
                     </div>
-                    <div className="ov-chat-anchor" hidden={!detectiveOpen}>
-                        <DetectiveChat open={detectiveOpen} onClose={() => setDetectiveOpen(false)} />
+                    <div className="ov-chat-anchor" hidden={!chatOpen || !detectiveOpen}>
+                        <DetectiveChat open={chatOpen && detectiveOpen} onClose={() => setDetectiveOpen(false)} />
                     </div>
-                    {hint && !chatOpen && !detectiveOpen && (
+                    {hint && !chatOpen && (
                         <div className="ov-hint" role="status">{hint}</div>
                     )}
-                    <button
-                        type="button"
-                        className="ov-detective__btn"
-                        onClick={toggleDetective}
-                        aria-expanded={detectiveOpen}
-                        aria-label={detectiveOpen ? "Quitter l'interrogatoire" : 'Passer un interrogatoire : démasquer une IA'}
-                    >
-                        🕵️
-                    </button>
                     <button
                         type="button"
                         className={`ov-assistant__btn mood-${mood.thinking ? 'thinking' : mood.emotion}`}
