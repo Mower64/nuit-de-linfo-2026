@@ -86,7 +86,8 @@ export default async function francis(req: ChatRequest, res: ChatResponse): Prom
     }
 
     try {
-        const gemini = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+        const gemini = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -97,7 +98,8 @@ export default async function francis(req: ChatRequest, res: ChatResponse): Prom
             signal: AbortSignal.timeout(25_000),
         })
         if (!gemini.ok) {
-            console.error('Gemini API returned status', gemini.status)
+            const errorDetails = await gemini.text()
+            console.error('Gemini API returned status', gemini.status, errorDetails)
             sendJson(res, 502, { error: 'Francis a perdu la connexion au serveur Gemini. Réessayez dans un instant.' })
             return
         }
