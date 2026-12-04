@@ -46,11 +46,11 @@
     pointer-events: none;
 }
 
-/* The painting now lands on the old label position. */
+/* The painting now lands on the old label position, shifted right and down. */
 .painting {
     position: absolute;
-    left: 26.55%;
-    top: 30%;
+    left: 30%;
+    top: 34%;
     width: 18.671%;
     aspect-ratio: 679 / 670;
     opacity: 0;
