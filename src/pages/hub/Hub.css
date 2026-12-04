@@ -74,7 +74,8 @@
 }
 
 .hub__texts {
-    flex: 0 1 44rem;
+    flex: 0 1 auto;
+    width: min(44rem, 100%);
     min-width: 0;
     text-align: center;
 }
@@ -111,6 +112,7 @@
 
 .line__inner > * {
     padding-top: 0.7em;
+    text-wrap: balance;
 }
 
 .line.is-visible {
@@ -303,11 +305,28 @@
 }
 
 @media (max-width: 720px) {
+    .hub {
+        --footer-h: 3.25rem;
+    }
+
     .hub__stage {
         flex-direction: column;
+        justify-content: center;
+        padding: 3.25rem 1.5rem 1rem;
+    }
+
+    .line {
+        --size-now: 1.2rem;
+        --size-past: 0.875rem;
+    }
+
+    .line--hero {
+        --size-now: clamp(2.2rem, 11vw, 3rem);
+        --size-past: 1.3rem;
     }
 
     .hub__guide {
+        --guide-size: clamp(110px, 30vw, 140px);
         width: var(--guide-size);
         height: 0;
         transition:
@@ -319,11 +338,39 @@
     .hub__guide.is-visible {
         height: var(--guide-size);
         margin-left: 0;
-        margin-top: 1.5rem;
+        margin-top: 1.25rem;
+    }
+
+    .hub__guide img {
+        clip-path: polygon(
+                0 0,
+                calc(100% - 20px) 0,
+                100% 20px,
+                100% 100%,
+                20px 100%,
+                0 calc(100% - 20px)
+        );
     }
 
     .hub__prompt {
-        margin-bottom: 6.5rem;
+        margin-bottom: 5.5rem;
+        font-size: 0.8rem;
+    }
+
+    .assistant {
+        right: 1rem;
+        bottom: calc(var(--footer-h) + 1rem);
+    }
+
+    .assistant__btn {
+        width: 60px;
+        height: 60px;
+    }
+
+    .assistant__hint {
+        right: calc(100% + 14px);
+        max-width: min(220px, calc(100vw - 7rem));
+        font-size: 0.8rem;
     }
 }
 
