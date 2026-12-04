@@ -24,7 +24,7 @@ type ChatMessage = {
 type ApiReply = { reply?: string; emotion?: string; sig?: string; blocked?: boolean; error?: string }
 
 const MAX_LENGTH = 1500
-const MOOD_DECAY_MS = 9000
+const MOOD_DECAY_MS = 18000
 
 const GREETING: ChatMessage = {
     role: 'model',
