@@ -36,12 +36,10 @@ export function Overlay({ onContinue, hasNext }: Props): ReactElement {
         <div className="ov" data-no-advance>
             {assistantVisible && (
                 <div className={`ov-assistant${hint ? ' is-hinting' : ''}`}>
-                    {chatOpen && (
-                        <div className="ov-chat-anchor">
-                            <FrancisChat />
-                            {!hint && <span className="ov-chat-anchor__note">{note ?? DEFAULT_NOTE}</span>}
-                        </div>
-                    )}
+                    <div className="ov-chat-anchor" hidden={!chatOpen}>
+                        <FrancisChat />
+                        {!hint && <span className="ov-chat-anchor__note">{note ?? DEFAULT_NOTE}</span>}
+                    </div>
                     {hint && !chatOpen && (
                         <div className="ov-hint" role="status">{hint}</div>
                     )}
