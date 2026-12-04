@@ -425,3 +425,85 @@
     .ff__burst { display: none; }
     .ov-chat__messages { scroll-behavior: auto; }
 }
+
+/* Commissaire Turing (chatbot détective) */
+.ov-detective__btn {
+    position: absolute;
+    right: calc(100% + 0.75rem);
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: var(--ov-avatar);
+    height: var(--ov-avatar);
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+    background: var(--ink);
+    font-size: 2rem;
+    box-shadow: 0 10px 28px rgba(13, 17, 23, 0.28);
+    cursor: pointer;
+    transition: transform 0.25s var(--ov-ease);
+}
+.ov-detective__btn:hover { transform: scale(1.07); }
+.ov-detective__btn::after {
+    content: 'Interrogatoire';
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font: 600 0.6rem var(--font);
+    white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.ov-hint {
+    right: 0;
+    top: auto;
+    bottom: calc(100% + 14px);
+    transform: none;
+    animation: ov-note-in 0.5s var(--ov-ease) 0.6s both;
+}
+.ov-hint::after {
+    left: auto;
+    right: calc(var(--ov-avatar) / 2 - 7px);
+    top: 100%;
+    margin-top: 0;
+    border-color: transparent;
+    border-top-color: var(--ink);
+}
+.det .ov-chat__header { background: linear-gradient(135deg, #1b2230, #3a2a1e); }
+.det__avatar, .det__mini { display: grid; place-items: center; flex: none; border-radius: 50%; background: #fff; }
+.det__avatar { width: 46px; height: 46px; font-size: 1.6rem; }
+.det__mini { width: 30px; height: 30px; font-size: 1rem; border: 1px solid var(--line); }
+.det__quit {
+    padding: 0.35rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.det__quit:hover { background: rgba(255, 255, 255, 0.18); }
+.det__gauge { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--line); background: #fff; font-size: 0.65rem; color: var(--ink-soft); }
+.det__bar { flex: 1; height: 8px; overflow: hidden; border-radius: 99px; background: #e3e8ee; }
+.det__bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2ecc71, #ffb800, #ff4a3a); background-size: 300px 100%; transition: width 0.6s var(--ov-ease); }
+.det__verdict { display: grid; gap: 0.4rem; padding: 0.8rem; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 0.82rem; animation: ov-pop 0.4s var(--ov-ease) both; }
+.det__verdict.is-ia { border-color: #ff4a3a; }
+.det__verdict.is-humain { border-color: #2ecc71; }
+.det__verdict.is-incertain { border-color: #ffb800; }
+.det__verdict strong { font-size: 0.95rem; }
+.det__verdict ul { margin: 0; padding-left: 1.1rem; }
+.det__verdict button { justify-self: start; padding: 0.4rem 0.8rem; border: 0; border-radius: 8px; background: var(--blue); color: #fff; font-weight: 600; cursor: pointer; }
+.ov-chat__form textarea {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 0.85rem;
+}
+.ov-chat__form textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
