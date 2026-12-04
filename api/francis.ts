@@ -16,6 +16,10 @@ interface ChatRequest extends IncomingMessage {
 
 type ChatResponse = ServerResponse & { status?: (code: number) => ChatResponse; json?: (body: unknown) => void }
 type Message = { role: 'user' | 'model'; text: string }
+type GeminiResult = {
+    candidates?: { content?: { parts?: { text?: string }[] } }[]
+    error?: { message?: string }
+}
 
 function sendJson(res: ChatResponse, status: number, body: unknown) {
     if (res.status && res.json) {
@@ -97,15 +101,24 @@ export default async function francis(req: ChatRequest, res: ChatResponse): Prom
             }),
             signal: AbortSignal.timeout(25_000),
         })
+
+        // Read the response body once only: Fetch bodies are single-use streams.
+        const responseText = await gemini.text()
+        let result: GeminiResult
+        try {
+            result = JSON.parse(responseText) as GeminiResult
+        } catch {
+            if (!gemini.ok) console.error('Gemini API returned status', gemini.status)
+            sendJson(res, 502, { error: 'Gemini a renvoyé une réponse illisible. Réessayez dans un instant.' })
+            return
+        }
+
         if (!gemini.ok) {
-            const errorDetails = await gemini.text()
-            console.error('Gemini API returned status', gemini.status, errorDetails)
+            console.error('Gemini API returned status', gemini.status, result.error?.message ?? 'No error details')
             sendJson(res, 502, { error: 'Francis a perdu la connexion au serveur Gemini. Réessayez dans un instant.' })
             return
         }
-        const result = await gemini.json() as {
-            candidates?: { content?: { parts?: { text?: string }[] } }[]
-        }
+
         const reply = result.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('').trim()
         if (!reply) {
             sendJson(res, 502, { error: 'Gemini a renvoyé une réponse vide. Même les robots ont parfois un trou de mémoire.' })
