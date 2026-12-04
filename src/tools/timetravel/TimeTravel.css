@@ -1,0 +1,101 @@
+.tt {
+    --tt-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 2rem;
+    background:
+            radial-gradient(60rem 30rem at 50% 55%, rgba(45, 108, 255, 0.22), transparent 70%),
+            var(--ink);
+    color: #fff;
+    text-align: center;
+    transition: transform 1s var(--tt-ease);
+}
+
+.tt.is-leaving {
+    transform: translateY(-100%);
+}
+
+.tt__kicker {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+    letter-spacing: 0.02em;
+}
+
+.tt__year {
+    font-size: clamp(5.5rem, 24vw, 15rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.9s var(--tt-ease);
+    will-change: filter;
+}
+
+.tt.is-settled .tt__year {
+    transform: scale(1.04);
+}
+
+/* règle graduée qui défile sous l'année */
+.tt__ruler {
+    position: relative;
+    width: min(34rem, 86vw);
+    height: 26px;
+    background:
+            repeating-linear-gradient(
+                    90deg,
+                    rgba(255, 255, 255, 0.85) 0 2px,
+                    transparent 2px calc(var(--tick) * 10)
+            )
+            var(--ruler-offset) 100% / calc(var(--tick) * 10) 26px repeat-x,
+            repeating-linear-gradient(
+                    90deg,
+                    rgba(255, 255, 255, 0.35) 0 1px,
+                    transparent 1px var(--tick)
+            )
+            var(--ruler-offset) 100% / var(--tick) 12px repeat-x;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+
+/* repère central */
+.tt__ruler::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -6px;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--blue);
+}
+
+.tt__title {
+    margin: 0.5rem 0 0;
+    font-size: clamp(1.6rem, 5vw, 2.8rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+            opacity 0.8s var(--tt-ease),
+            transform 0.8s var(--tt-ease);
+}
+
+.tt.is-settled .tt__title {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tt,
+    .tt__year,
+    .tt__title {
+        transition-duration: 0.01ms;
+    }
+}

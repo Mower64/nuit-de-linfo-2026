@@ -2,6 +2,7 @@ import './Hub.css'
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { HubBackground } from './HubBackground.tsx'
+import { useOverlay } from '../../overlay/OverlayContext.tsx'
 import type { PageProps } from '../types.ts'
 
 type Line = { text: string; hero?: boolean; reveals?: 'guide' | 'assistant' }
@@ -25,25 +26,28 @@ const ASSISTANT_STEP = LINES.findIndex((l) => l.reveals === 'assistant')
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
-
 function isExcluded(target: EventTarget | null): boolean {
     return target instanceof Element && target.closest('[data-no-advance]') !== null
 }
 
-type HubProps = PageProps & {
-    onAssistantClick?: () => void
-}
-
-export default function Hub({ onComplete, active, onAssistantClick }: HubProps): ReactElement {
+export default function Hub({ onComplete, active }: PageProps): ReactElement {
+    const { showAssistant } = useOverlay()
     const [step, setStep] = useState(0)
     const [ready, setReady] = useState(false)
-    const [hintDismissed, setHintDismissed] = useState(false)
+
 
     useEffect(() => {
         if (!active) return
         const id = requestAnimationFrame(() => setReady(true))
         return () => cancelAnimationFrame(id)
     }, [active])
+
+
+    useEffect(() => {
+        if (active && ready && step >= ASSISTANT_STEP) {
+            showAssistant('Une question ? Cliquez sur Francis.')
+        }
+    }, [active, ready, step, showAssistant])
 
     const advance = useCallback(() => {
         if (step < LAST) setStep(step + 1)
@@ -70,13 +74,6 @@ export default function Hub({ onComplete, active, onAssistantClick }: HubProps):
     }, [active, advance])
 
     const guideVisible = ready && step >= GUIDE_STEP
-    const assistantVisible = ready && step >= ASSISTANT_STEP
-    const hintVisible = step === ASSISTANT_STEP && !hintDismissed
-
-    const handleAssistant = () => {
-        setHintDismissed(true)
-        onAssistantClick?.()
-    }
 
     return (
         <div className="hub">
@@ -131,26 +128,8 @@ export default function Hub({ onComplete, active, onAssistantClick }: HubProps):
           <span className="hub__mark" aria-hidden="true" />
           Musée Rusé©
         </span>
-                <span className="hub__edition">Build du 4 décembre 2046</span>
+                <span className="hub__edition">Build du décembre 2046</span>
             </footer>
-
-            {assistantVisible && (
-                <div className={`assistant${hintVisible ? ' is-hinting' : ''}`} data-no-advance>
-                    {hintVisible && (
-                        <div className="assistant__hint" role="status">
-                            Une question ? Cliquez sur Francis.
-                        </div>
-                    )}
-                    <button
-                        type="button"
-                        className="assistant__btn"
-                        onClick={handleAssistant}
-                        aria-label="Poser une question à Francis GarcIA"
-                    >
-                        <img src={asset('img/francis.png')} alt="" />
-                    </button>
-                </div>
-            )}
         </div>
     )
 }
